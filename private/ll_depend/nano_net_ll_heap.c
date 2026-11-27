@@ -1,5 +1,7 @@
 #include "nano_net_ll_heap.h"
 
+#if NANO_NET_HEAP_API == NANO_NET_INTERNAL_HEAP_API
+
 typedef struct heap_mem_pool_t{
     uint8_t* buff;
     uint32_t size;
@@ -70,3 +72,70 @@ void nano_net_ll_heap_get_info(uint32_t* total_size, uint32_t* used_size)
     if( total_size ) *total_size = mem_pool.size;
     if( used_size ) *used_size = (uint32_t)(mem_pool.used_ptr - mem_pool.buff );
 }
+
+#elif NANO_NET_HEAP_API == NANO_NET_CUSTOM_HEAP_API
+
+static void* (*malloc_func)( uint32_t size ) = NULL;
+static void* (*free_func)( void* ptr ) = NULL;
+
+void nano_net_ll_heap_init( void* (*malloc)( uint32_t size ), void* (*free)( void* ptr ) )
+{
+    if( malloc_func != NULL )
+    {
+        return;
+    }
+
+    malloc_func = malloc;
+    free_func = free;
+}
+
+void* nano_net_ll_heap_malloc(size_t size)
+{
+    if( malloc_func == NULL )
+    {
+        return NULL;
+    }
+    return malloc_func( size );
+}
+
+void nano_net_ll_heap_free(void* ptr)
+{
+    if( free_func == NULL )
+    {
+        return;
+    }
+    free_func( ptr );
+}
+
+void nano_net_ll_heap_get_info(uint32_t* total_size, uint32_t* used_size)
+{
+    if( total_size ) *total_size = 0;
+    if( used_size ) *used_size = 0;
+}
+
+#elif NANO_NET_HEAP_API == NANO_NET_STD_HEAP_API
+
+#include <stdlib.h>
+
+void nano_net_ll_heap_init( void )
+{
+    //不支持初始化
+}
+
+void* nano_net_ll_heap_malloc(size_t size)
+{
+    return malloc( size );
+}
+
+void nano_net_ll_heap_free(void* ptr)
+{
+    free( ptr );
+}
+
+void nano_net_ll_heap_get_info(uint32_t* total_size, uint32_t* used_size)
+{
+    if( total_size ) *total_size = 0;
+    if( used_size ) *used_size = 0;
+}
+
+#endif
