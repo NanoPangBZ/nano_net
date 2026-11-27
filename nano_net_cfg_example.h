@@ -8,6 +8,13 @@
 #define NANO_NET_WARN_LOG(...)  printf("[WARN] %d :", nano_net_ll_get_sys_time_ms());printf(__VA_ARGS__);printf("\r\n")
 #define NANO_NET_ERROR_LOG(...) printf("[ERROR] %d :", nano_net_ll_get_sys_time_ms());printf(__VA_ARGS__);printf("\r\n")
 
+/******************************底层依赖相关配置*************************************/
+#define NANO_NET_INTERNAL_HEAP_API   (1)   // 库内静态缓冲区堆
+#define NANO_NET_STD_HEAP_API        (2)   // 标准库 malloc/free
+#define NANO_NET_CUSTOM_HEAP_API     (3)   // 用户提供 malloc/free
+
+#define NANO_NET_HEAP_API   NANO_NET_STD_HEAP_API
+
 /**************************端口功能相关配置*************************************/
 //端口接收超时时间，单位：毫秒
 #define NANO_NET_PORT_RECV_TIMEOUT_MS      (200)

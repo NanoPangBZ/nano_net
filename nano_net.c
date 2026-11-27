@@ -47,7 +47,13 @@ typedef struct nano_net_t{
 
 void nano_net_init( nano_net_ll_depend_t* ll_depend )
 {
+#if NANO_NET_HEAP_API == NANO_NET_INTERNAL_HEAP_API
     nano_net_ll_heap_init( ll_depend->stack_buff, ll_depend->stack_buff_size, ll_depend->stack_align );
+#elif NANO_NET_HEAP_API == NANO_NET_CUSTOM_HEAP_API
+    nano_net_ll_heap_init( ll_depend->malloc, ll_depend->free );
+#elif NANO_NET_HEAP_API == NANO_NET_STD_HEAP_API
+    nano_net_ll_heap_init();
+#endif
     nano_net_ll_systime_init( ll_depend->get_time_ms );
 }
 

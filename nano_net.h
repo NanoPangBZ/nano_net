@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdint.h>
+#include "./private/nano_net_internal_cfg.h"
 #include "nano_net_protocol_def.h"
 
 /**
@@ -57,9 +58,14 @@ typedef struct nano_net_port_desc_t{
 //通信主机底层依赖
 typedef struct nano_net_ll_depend_t{
     uint32_t (*get_time_ms)();              //获取当前时间，单位ms
+#if NANO_NET_HEAP_API == NANO_NET_CUSTOM_HEAP_API
+    void* (*malloc)( uint32_t size );       //分配内存
+    void* (*free)( void* ptr );             //释放内存
+#elif NANO_NET_HEAP_API == NANO_NET_INTERNAL_HEAP_API
     uint8_t* stack_buff;                    //栈缓冲区指针
     uint32_t stack_buff_size;               //栈缓冲区大小
     uint8_t  stack_align;                   //主机栈缓冲区对齐大小
+#endif
 }nano_net_ll_depend_t;
 
 //通信主机描述符
